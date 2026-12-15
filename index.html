@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Moving to gta6.fbritoferreira.com</title>
+<p>The Open GTA 6 Map moved to <a href="https://gta6.fbritoferreira.com/">gta6.fbritoferreira.com</a>. Bringing your progress along…</p>
+<script>
+  // The map's first visit to its new domain sends the browser here, the old address's origin, which
+  // still holds what was marked found. Send it back gzipped in #moved= (read by src/moved.ts in gta6).
+  (async () => {
+    const SITE = "https://gta6.fbritoferreira.com/";
+    const asked = new URLSearchParams(location.search).get("to") ?? SITE;
+    const to = new URL(asked.startsWith(SITE) ? asked : SITE);
+    try {
+      const data = JSON.stringify({ found: localStorage.getItem("found"), lang: localStorage.getItem("lang") });
+      const gz = new Blob([data]).stream().pipeThrough(new CompressionStream("gzip"));
+      const bytes = new Uint8Array(await new Response(gz).arrayBuffer());
+      let bin = "";
+      for (const b of bytes) bin += String.fromCharCode(b);
+      to.hash = "moved=" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    } catch {
+      to.hash = "moved=";
+    }
+    location.replace(to);
+  })();
+</script>
+</html>
